@@ -1,0 +1,46 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+repeat task.wait() until player.Character
+local char = player.Character
+local humanoid = char:WaitForChild("Humanoid")
+local root = char:WaitForChild("HumanoidRootPart")
+
+local walking = false
+local distance = 10
+humanoid.WalkSpeed = 8
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "WalkGui"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(0, 160, 0, 50)
+button.Position = UDim2.new(0, 20, 0.5, -25)
+button.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+button.TextColor3 = Color3.fromRGB(255, 255, 255)
+button.Text = "START WALK"
+button.TextScaled = true
+button.BorderSizePixel = 0
+button.Parent = gui
+
+task.spawn(function()
+    while task.wait() do
+        if walking and humanoid and root then
+            humanoid:MoveTo(root.Position + root.CFrame.LookVector * distance)
+            humanoid.MoveToFinished:Wait()
+
+            task.wait(0.25)
+
+            humanoid:MoveTo(root.Position - root.CFrame.LookVector * distance)
+            humanoid.MoveToFinished:Wait()
+        end
+    end
+end)
+
+button.MouseButton1Click:Connect(function()
+    walking = not walking
+    button.Text = walking and "STOP WALK" or "START WALK"
+end)
